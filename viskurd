@@ -1,0 +1,345 @@
+-- Loading Screen | KURD HUB Effect
+-- Stuck forever, no loading bar
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Hapus yang lama jika ada
+pcall(function()
+    if game:GetService("CoreGui"):FindFirstChild("KURDHUB") then
+        game:GetService("CoreGui"):FindFirstChild("KURDHUB"):Destroy()
+    end
+end)
+if LocalPlayer.PlayerGui:FindFirstChild("KURDHUB") then
+    LocalPlayer.PlayerGui:FindFirstChild("KURDHUB"):Destroy()
+end
+
+-- ========== SCREENGUI ==========
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "KURDHUB"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.IgnoreGuiInset = true
+ScreenGui.DisplayOrder = 999999
+
+if syn and syn.protect_gui then
+    syn.protect_gui(ScreenGui)
+    ScreenGui.Parent = game:GetService("CoreGui")
+elseif gethui then
+    ScreenGui.Parent = gethui()
+elseif get_hidden_gui then
+    ScreenGui.Parent = get_hidden_gui()
+else
+    ScreenGui.Parent = game:GetService("CoreGui")
+end
+
+-- ========== BACKGROUND (HITAM GELAP) ==========
+local Background = Instance.new("Frame")
+Background.Size = UDim2.new(1, 0, 1, 0)
+Background.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Background.BorderSizePixel = 0
+Background.ZIndex = 1
+Background.Parent = ScreenGui
+
+Background.BackgroundTransparency = 1
+TweenService:Create(Background, TweenInfo.new(0.5), {BackgroundTransparency = 0}):Play()
+
+-- ========== BLOKIR KLIK ==========
+local Blocker = Instance.new("TextButton")
+Blocker.Size = UDim2.new(1, 0, 1, 0)
+Blocker.BackgroundTransparency = 1
+Blocker.Text = ""
+Blocker.ZIndex = 0
+Blocker.Parent = ScreenGui
+
+-- ========== TULISAN KURD HUB (RGB BERKEDIP) ==========
+local KurdTitle = Instance.new("TextLabel")
+KurdTitle.Size = UDim2.new(1, 0, 0, 100)
+KurdTitle.Position = UDim2.new(0, 0, 0.35, -50)
+KurdTitle.BackgroundTransparency = 1
+KurdTitle.Text = "KURD HUB"
+KurdTitle.TextSize = 100
+KurdTitle.Font = Enum.Font.GothamBold
+KurdTitle.TextScaled = true
+KurdTitle.ZIndex = 3
+KurdTitle.Parent = Background
+
+-- Efek RGB berkedip untuk KURD HUB
+task.spawn(function()
+    local hue = 0
+    while ScreenGui.Parent do
+        hue = (hue + 0.01) % 1
+        KurdTitle.TextColor3 = Color3.fromHSV(hue, 1, 1)
+        task.wait(0.05)
+    end
+end)
+
+-- ========== ANIMASI LOGO SAB (DUPLIKASI) ==========
+local SabContainer = Instance.new("Frame")
+SabContainer.Size = UDim2.new(0, 140, 0, 140)
+SabContainer.Position = UDim2.new(0.5, -70, 0.65, -70)
+SabContainer.BackgroundTransparency = 1
+SabContainer.ZIndex = 3
+SabContainer.Parent = Background
+
+-- Logo SAB asli (sumber)
+local OriginalSab = Instance.new("Frame")
+OriginalSab.Size = UDim2.new(0, 120, 0, 120)
+OriginalSab.Position = UDim2.new(0.5, -60, 0.5, -60)
+OriginalSab.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+OriginalSab.BorderSizePixel = 3
+OriginalSab.BorderColor3 = Color3.fromRGB(255, 0, 0)
+OriginalSab.ZIndex = 3
+OriginalSab.Parent = SabContainer
+
+-- Tulisan SAB di dalam logo asli (3 huruf terpisah)
+local OriginalSabText1 = Instance.new("TextLabel")
+OriginalSabText1.Size = UDim2.new(0.33, 0, 1, 0)
+OriginalSabText1.Position = UDim2.new(0, 0, 0, 0)
+OriginalSabText1.BackgroundTransparency = 1
+OriginalSabText1.Text = "S"
+OriginalSabText1.TextSize = 70
+OriginalSabText1.Font = Enum.Font.GothamBlack
+OriginalSabText1.TextColor3 = Color3.fromRGB(255, 255, 255)
+OriginalSabText1.Parent = OriginalSab
+
+local OriginalSabText2 = Instance.new("TextLabel")
+OriginalSabText2.Size = UDim2.new(0.33, 0, 1, 0)
+OriginalSabText2.Position = UDim2.new(0.33, 0, 0, 0)
+OriginalSabText2.BackgroundTransparency = 1
+OriginalSabText2.Text = "A"
+OriginalSabText2.TextSize = 70
+OriginalSabText2.Font = Enum.Font.GothamBlack
+OriginalSabText2.TextColor3 = Color3.fromRGB(255, 255, 255)
+OriginalSabText2.Parent = OriginalSab
+
+local OriginalSabText3 = Instance.new("TextLabel")
+OriginalSabText3.Size = UDim2.new(0.34, 0, 1, 0)
+OriginalSabText3.Position = UDim2.new(0.66, 0, 0, 0)
+OriginalSabText3.BackgroundTransparency = 1
+OriginalSabText3.Text = "B"
+OriginalSabText3.TextSize = 70
+OriginalSabText3.Font = Enum.Font.GothamBlack
+OriginalSabText3.TextColor3 = Color3.fromRGB(255, 255, 255)
+OriginalSabText3.Parent = OriginalSab
+
+-- Efek RGB berkedip untuk SAB asli
+task.spawn(function()
+    local hue = 0
+    while ScreenGui.Parent and OriginalSabText1.Parent do
+        hue = (hue + 0.02) % 1
+        OriginalSab.BorderColor3 = Color3.fromHSV(hue, 1, 1)
+        OriginalSabText1.TextColor3 = Color3.fromHSV(hue, 1, 1)
+        OriginalSabText2.TextColor3 = Color3.fromHSV((hue + 0.33) % 1, 1, 1)
+        OriginalSabText3.TextColor3 = Color3.fromHSV((hue + 0.66) % 1, 1, 1)
+        task.wait(0.05)
+    end
+end)
+
+-- Fungsi membuat logo SAB duplikat
+local function createFloatingSab()
+    local sabLogo = Instance.new("Frame")
+    sabLogo.Size = UDim2.new(0, 100, 0, 100)
+    sabLogo.Position = UDim2.new(0.5, -50, 0.5, -50)
+    sabLogo.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    sabLogo.BorderSizePixel = 2
+    sabLogo.BackgroundTransparency = 0.2
+    sabLogo.ZIndex = 2
+    sabLogo.Parent = SabContainer
+    
+    -- Tulisan SAB di logo duplikat
+    local sabText1 = Instance.new("TextLabel")
+    sabText1.Size = UDim2.new(0.33, 0, 1, 0)
+    sabText1.Position = UDim2.new(0, 0, 0, 0)
+    sabText1.BackgroundTransparency = 1
+    sabText1.Text = "S"
+    sabText1.TextSize = 60
+    sabText1.Font = Enum.Font.GothamBlack
+    sabText1.Parent = sabLogo
+    
+    local sabText2 = Instance.new("TextLabel")
+    sabText2.Size = UDim2.new(0.33, 0, 1, 0)
+    sabText2.Position = UDim2.new(0.33, 0, 0, 0)
+    sabText2.BackgroundTransparency = 1
+    sabText2.Text = "A"
+    sabText2.TextSize = 60
+    sabText2.Font = Enum.Font.GothamBlack
+    sabText2.Parent = sabLogo
+    
+    local sabText3 = Instance.new("TextLabel")
+    sabText3.Size = UDim2.new(0.34, 0, 1, 0)
+    sabText3.Position = UDim2.new(0.66, 0, 0, 0)
+    sabText3.BackgroundTransparency = 1
+    sabText3.Text = "B"
+    sabText3.TextSize = 60
+    sabText3.Font = Enum.Font.GothamBlack
+    sabText3.Parent = sabLogo
+    
+    -- Efek RGB untuk border dan teks duplikat (warna berbeda tiap huruf)
+    task.spawn(function()
+        local hue = 0
+        while sabLogo.Parent do
+            hue = (hue + 0.03) % 1
+            sabLogo.BorderColor3 = Color3.fromHSV(hue, 1, 1)
+            sabText1.TextColor3 = Color3.fromHSV(hue, 1, 1)
+            sabText2.TextColor3 = Color3.fromHSV((hue + 0.33) % 1, 1, 1)
+            sabText3.TextColor3 = Color3.fromHSV((hue + 0.66) % 1, 1, 1)
+            task.wait(0.05)
+        end
+    end)
+    
+    return sabLogo
+end
+
+-- Animasi duplikasi logo SAB (bergerak dan berkedip RGB)
+task.spawn(function()
+    while ScreenGui.Parent do
+        local newSab = createFloatingSab()
+        
+        newSab.Size = UDim2.new(0, 0, 0, 0)
+        newSab.Position = UDim2.new(0.5, 0, 0.5, 0)
+        TweenService:Create(newSab, TweenInfo.new(0.2), {
+            Size = UDim2.new(0, 100, 0, 100),
+            Position = UDim2.new(0.5, -50, 0.5, -50)
+        }):Play()
+        
+        task.wait(0.2)
+        
+        -- Pergerakan acak logo SAB
+        local randomX = math.random(-180, 180)
+        local randomY = math.random(-100, 120)
+        local randomRot = math.random(-30, 30)
+        
+        TweenService:Create(newSab, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+            Position = UDim2.new(0.5, randomX, 0.65, randomY),
+            Rotation = randomRot,
+            BackgroundTransparency = 0.85
+        }):Play()
+        
+        task.wait(1.5)
+        newSab:Destroy()
+        task.wait(0.3)
+    end
+end)
+
+-- Partikel RGB kecil
+task.spawn(function()
+    while ScreenGui.Parent do
+        if math.random(1, 2) == 1 then
+            local particle = Instance.new("Frame")
+            particle.Size = UDim2.new(0, math.random(2, 5), 0, math.random(2, 5))
+            particle.Position = UDim2.new(0.5, math.random(-120, 120), 0.65, math.random(-80, 100))
+            particle.BorderSizePixel = 0
+            particle.ZIndex = 2
+            particle.Parent = Background
+            
+            local hue = math.random()
+            particle.BackgroundColor3 = Color3.fromHSV(hue, 1, 1)
+            particle.BackgroundTransparency = 0.3
+            
+            TweenService:Create(particle, TweenInfo.new(0.8), {
+                Position = UDim2.new(0.5, math.random(-300, 300), 0.65, math.random(-150, 180)),
+                BackgroundTransparency = 1
+            }):Play()
+            
+            task.wait(0.8)
+            particle:Destroy()
+        end
+        task.wait(0.1)
+    end
+end)
+
+-- ========== TULISAN PLEASE WAIT ==========
+local WaitText = Instance.new("TextLabel")
+WaitText.Size = UDim2.new(1, 0, 0, 55)
+WaitText.Position = UDim2.new(0, 0, 0.8, 0)
+WaitText.BackgroundTransparency = 1
+WaitText.Text = "PLEASE WAIT 1 - 3 MINUTES ,BYPASSING ANTI BAN !"
+WaitText.TextSize = 24
+WaitText.Font = Enum.Font.GothamBold
+WaitText.TextScaled = true
+WaitText.ZIndex = 3
+WaitText.Parent = Background
+
+-- Efek RGB berkedip untuk teks peringatan
+task.spawn(function()
+    local hue = 0
+    while ScreenGui.Parent do
+        hue = (hue + 0.015) % 1
+        WaitText.TextColor3 = Color3.fromHSV(hue, 1, 1)
+        local alpha = 0.5 + math.sin(tick() * 6) * 0.5
+        WaitText.TextTransparency = alpha * 0.4
+        task.wait(0.05)
+    end
+end)
+
+-- ========== TANDA PERINGATAN ==========
+local WarningText = Instance.new("TextLabel")
+WarningText.Size = UDim2.new(1, 0, 0, 30)
+WarningText.Position = UDim2.new(0, 0, 0.88, 0)
+WarningText.BackgroundTransparency = 1
+WarningText.Text = "⚠ DONT CLOSE YOUR GAME OR THE PROCESS WILL FAIL ⚠"
+WarningText.TextColor3 = Color3.fromRGB(255, 50, 50)
+WarningText.TextSize = 14
+WarningText.Font = Enum.Font.GothamBold
+WarningText.ZIndex = 3
+WarningText.Parent = Background
+
+-- Efek kedip peringatan
+task.spawn(function()
+    while ScreenGui.Parent do
+        local blink = math.sin(tick() * 3) > 0
+        if blink then
+            WarningText.TextColor3 = Color3.fromRGB(255, 100, 100)
+        else
+            WarningText.TextColor3 = Color3.fromRGB(100, 0, 0)
+        end
+        task.wait(0.3)
+    end
+end)
+
+-- ========== SUBTITLE ==========
+local SubText = Instance.new("TextLabel")
+SubText.Size = UDim2.new(1, 0, 0, 20)
+SubText.Position = UDim2.new(0, 0, 0.94, 0)
+SubText.BackgroundTransparency = 1
+SubText.Text = ">> KURD HUB ADVANCED SYSTEM ACTIVATED <<"
+SubText.TextColor3 = Color3.fromRGB(150, 150, 150)
+SubText.TextSize = 10
+SubText.Font = Enum.Font.Gotham
+SubText.ZIndex = 3
+SubText.Parent = Background
+
+-- Efek mengetik
+task.spawn(function()
+    local dots = ""
+    while ScreenGui.Parent do
+        dots = dots .. "."
+        if #dots > 3 then dots = "" end
+        SubText.Text = ">> KURD HUB ADVANCED SYSTEM ACTIVATED" .. dots
+        task.wait(0.5)
+    end
+end)
+
+-- Efek glitch kecil
+task.spawn(function()
+    while ScreenGui.Parent do
+        if math.random(1, 80) == 1 then
+            local glitch = Instance.new("Frame")
+            glitch.Size = UDim2.new(1, 0, 0, math.random(2, 20))
+            glitch.Position = UDim2.new(0, 0, math.random(), 0)
+            glitch.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+            glitch.BackgroundTransparency = 0.85
+            glitch.BorderSizePixel = 0
+            glitch.ZIndex = 10
+            glitch.Parent = Background
+            
+            task.wait(0.04)
+            glitch:Destroy()
+        end
+        task.wait(0.2)
+    end
+end)
+
+print("[KURD HUB] Loading screen active - Stuck forever")
