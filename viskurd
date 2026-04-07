@@ -1,23 +1,24 @@
--- Loading Screen | KURD HUB Effect
--- Stuck forever, no loading bar
+-- Loading Screen | KurdHub Premium Edition
+-- Premium Loading Screen dengan desain eksklusif
 
 local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
 local LocalPlayer = Players.LocalPlayer
 
--- Hapus yang lama jika ada
+-- Hapus loading screen lama jika ada
 pcall(function()
-    if game:GetService("CoreGui"):FindFirstChild("KURDHUB") then
-        game:GetService("CoreGui"):FindFirstChild("KURDHUB"):Destroy()
+    if game:GetService("CoreGui"):FindFirstChild("KurdHubLoadingScreen") then
+        game:GetService("CoreGui"):FindFirstChild("KurdHubLoadingScreen"):Destroy()
     end
 end)
-if LocalPlayer.PlayerGui:FindFirstChild("KURDHUB") then
-    LocalPlayer.PlayerGui:FindFirstChild("KURDHUB"):Destroy()
+if LocalPlayer.PlayerGui:FindFirstChild("KurdHubLoadingScreen") then
+    LocalPlayer.PlayerGui:FindFirstChild("KurdHubLoadingScreen"):Destroy()
 end
 
 -- ========== SCREENGUI ==========
 local ScreenGui = Instance.new("ScreenGui")
-ScreenGui.Name = "KURDHUB"
+ScreenGui.Name = "KurdHubLoadingScreen"
 ScreenGui.ResetOnSpawn = false
 ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 ScreenGui.IgnoreGuiInset = true
@@ -34,18 +35,555 @@ else
     ScreenGui.Parent = game:GetService("CoreGui")
 end
 
--- ========== BACKGROUND (HITAM GELAP) ==========
+-- ========== BACKGROUND DENGAN VIGNETTE ==========
 local Background = Instance.new("Frame")
 Background.Size = UDim2.new(1, 0, 1, 0)
-Background.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Background.BackgroundColor3 = Color3.fromRGB(10, 3, 3)
 Background.BorderSizePixel = 0
 Background.ZIndex = 1
 Background.Parent = ScreenGui
 
-Background.BackgroundTransparency = 1
-TweenService:Create(Background, TweenInfo.new(0.5), {BackgroundTransparency = 0}):Play()
+-- Gradient overlay
+local GradientOverlay = Instance.new("Frame")
+GradientOverlay.Size = UDim2.new(1, 0, 1, 0)
+GradientOverlay.BackgroundTransparency = 0.5
+GradientOverlay.ZIndex = 2
+GradientOverlay.Parent = Background
 
--- ========== BLOKIR KLIK ==========
+local Gradient = Instance.new("UIGradient")
+Gradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 8, 8)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(15, 4, 4)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(40, 10, 10))
+})
+Gradient.Rotation = 45
+Gradient.Parent = GradientOverlay
+
+-- Vignette effect
+local Vignette = Instance.new("Frame")
+Vignette.Size = UDim2.new(1, 0, 1, 0)
+Vignette.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+Vignette.BackgroundTransparency = 0.6
+Vignette.ZIndex = 3
+Vignette.Parent = Background
+
+local VignetteCorner = Instance.new("UICorner")
+VignetteCorner.CornerRadius = UDim.new(0, 200)
+VignetteCorner.Parent = Vignette
+
+-- Particle effect
+local ParticleLayer = Instance.new("Frame")
+ParticleLayer.Size = UDim2.new(1, 0, 1, 0)
+ParticleLayer.BackgroundTransparency = 1
+ParticleLayer.ZIndex = 4
+ParticleLayer.Parent = Background
+
+local particles = {}
+for i = 1, 40 do
+    local particle = Instance.new("Frame")
+    particle.Size = UDim2.new(0, math.random(1, 3), 0, math.random(1, 3))
+    particle.Position = UDim2.new(math.random(), 0, math.random(), 0)
+    particle.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+    particle.BackgroundTransparency = math.random(30, 70) / 100
+    particle.BorderSizePixel = 0
+    particle.ZIndex = 4
+    particle.Parent = ParticleLayer
+    
+    local corner = Instance.new("UICorner")
+    corner.CornerRadius = UDim.new(1, 0)
+    corner.Parent = particle
+    
+    table.insert(particles, {
+        frame = particle,
+        speedX = (math.random(-30, 30) / 1000),
+        speedY = (math.random(-20, 20) / 1000),
+        trans = particle.BackgroundTransparency
+    })
+end
+
+task.spawn(function()
+    while ScreenGui.Parent do
+        for _, p in ipairs(particles) do
+            local newX = p.frame.Position.X.Scale + p.speedX
+            local newY = p.frame.Position.Y.Scale + p.speedY
+            if newX > 1 then newX = 0 end
+            if newX < 0 then newX = 1 end
+            if newY > 1 then newY = 0 end
+            if newY < 0 then newY = 1 end
+            p.frame.Position = UDim2.new(newX, 0, newY, 0)
+            p.frame.BackgroundTransparency = p.trans + (math.sin(tick() * 2) * 0.1)
+        end
+        task.wait(0.05)
+    end
+end)
+
+-- ========== MAIN CARD ==========
+local Card = Instance.new("Frame")
+Card.Size = UDim2.new(0, 360, 0, 420)
+Card.Position = UDim2.new(0.5, -180, 0.5, -210)
+Card.BackgroundColor3 = Color3.fromRGB(8, 3, 3)
+Card.BackgroundTransparency = 0.05
+Card.BorderSizePixel = 0
+Card.ZIndex = 10
+Card.Parent = Background
+
+local CardCorner = Instance.new("UICorner", Card)
+CardCorner.CornerRadius = UDim.new(0, 20)
+
+local CardBorder = Instance.new("Frame")
+CardBorder.Size = UDim2.new(1, 0, 1, 0)
+CardBorder.BackgroundTransparency = 1
+CardBorder.ZIndex = 9
+CardBorder.Parent = Card
+
+local BorderGradient = Instance.new("UIGradient")
+BorderGradient.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(200, 40, 40)),
+    ColorSequenceKeypoint.new(0.5, Color3.fromRGB(100, 20, 20)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(200, 40, 40))
+})
+BorderGradient.Rotation = 90
+BorderGradient.Parent = CardBorder
+
+local BorderStroke = Instance.new("UIStroke")
+BorderStroke.Thickness = 2
+BorderStroke.Color = Color3.fromRGB(180, 30, 30)
+BorderStroke.Transparency = 0.5
+BorderStroke.Parent = Card
+
+local InnerGlow = Instance.new("Frame")
+InnerGlow.Size = UDim2.new(1, -4, 1, -4)
+InnerGlow.Position = UDim2.new(0, 2, 0, 2)
+InnerGlow.BackgroundColor3 = Color3.fromRGB(180, 30, 30)
+InnerGlow.BackgroundTransparency = 0.92
+InnerGlow.BorderSizePixel = 0
+InnerGlow.ZIndex = 11
+InnerGlow.Parent = Card
+Instance.new("UICorner", InnerGlow).CornerRadius = UDim.new(0, 16)
+
+-- ========== HEADER ==========
+local HeaderFrame = Instance.new("Frame")
+HeaderFrame.Size = UDim2.new(1, 0, 0, 55)
+HeaderFrame.Position = UDim2.new(0, 0, 0, 0)
+HeaderFrame.BackgroundTransparency = 1
+HeaderFrame.ZIndex = 12
+HeaderFrame.Parent = Card
+
+local LogoCircle = Instance.new("Frame")
+LogoCircle.Size = UDim2.new(0, 38, 0, 38)
+LogoCircle.Position = UDim2.new(0.5, -19, 0, 8)
+LogoCircle.BackgroundColor3 = Color3.fromRGB(180, 30, 30)
+LogoCircle.BorderSizePixel = 0
+LogoCircle.ZIndex = 13
+LogoCircle.Parent = HeaderFrame
+Instance.new("UICorner", LogoCircle).CornerRadius = UDim.new(1, 0)
+
+local LogoIcon = Instance.new("TextLabel")
+LogoIcon.Size = UDim2.new(1, 0, 1, 0)
+LogoIcon.BackgroundTransparency = 1
+LogoIcon.Text = "KH"
+LogoIcon.TextColor3 = Color3.fromRGB(255, 255, 255)
+LogoIcon.TextSize = 24
+LogoIcon.Font = Enum.Font.GothamBold
+LogoIcon.TextScaled = true
+LogoIcon.ZIndex = 14
+LogoIcon.Parent = LogoCircle
+
+task.spawn(function()
+    while ScreenGui.Parent do
+        for i = 1, 2 do
+            TweenService:Create(LogoCircle, TweenInfo.new(0.3), {
+                BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+            }):Play()
+            task.wait(0.3)
+            TweenService:Create(LogoCircle, TweenInfo.new(0.3), {
+                BackgroundColor3 = Color3.fromRGB(180, 30, 30)
+            }):Play()
+            task.wait(0.3)
+        end
+        task.wait(1)
+    end
+end)
+
+local TitleText = Instance.new("TextLabel")
+TitleText.Size = UDim2.new(1, 0, 0, 24)
+TitleText.Position = UDim2.new(0, 0, 0, 48)
+TitleText.BackgroundTransparency = 1
+TitleText.Text = "KURDHUB"
+TitleText.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleText.TextSize = 18
+TitleText.Font = Enum.Font.GothamBold
+TitleText.TextScaled = true
+TitleText.ZIndex = 12
+TitleText.Parent = HeaderFrame
+
+local SubTitleText = Instance.new("TextLabel")
+SubTitleText.Size = UDim2.new(1, 0, 0, 14)
+SubTitleText.Position = UDim2.new(0, 0, 0, 74)
+SubTitleText.BackgroundTransparency = 1
+SubTitleText.Text = "PREMIUM EDITION"
+SubTitleText.TextColor3 = Color3.fromRGB(200, 50, 50)
+SubTitleText.TextSize = 9
+SubTitleText.Font = Enum.Font.Gotham
+SubTitleText.ZIndex = 12
+SubTitleText.Parent = HeaderFrame
+
+local Separator = Instance.new("Frame")
+Separator.Size = UDim2.new(0.85, 0, 0, 1)
+Separator.Position = UDim2.new(0.075, 0, 0, 94)
+Separator.BackgroundColor3 = Color3.fromRGB(180, 30, 30)
+Separator.BackgroundTransparency = 0.6
+Separator.BorderSizePixel = 0
+Separator.ZIndex = 12
+Separator.Parent = Card
+
+-- ========== CIRCULAR LOADING ==========
+local LoadingContainer = Instance.new("Frame")
+LoadingContainer.Size = UDim2.new(0, 80, 0, 80)
+LoadingContainer.Position = UDim2.new(0.5, -40, 0, 108)
+LoadingContainer.BackgroundTransparency = 1
+LoadingContainer.ZIndex = 15
+LoadingContainer.Parent = Card
+
+local CircleOuter = Instance.new("Frame")
+CircleOuter.Size = UDim2.new(1, 0, 1, 0)
+CircleOuter.BackgroundColor3 = Color3.fromRGB(40, 10, 10)
+CircleOuter.BackgroundTransparency = 0.7
+CircleOuter.BorderSizePixel = 0
+CircleOuter.ZIndex = 16
+CircleOuter.Parent = LoadingContainer
+Instance.new("UICorner", CircleOuter).CornerRadius = UDim.new(1, 0)
+
+local CircleInner = Instance.new("Frame")
+CircleInner.Size = UDim2.new(0.8, 0, 0.8, 0)
+CircleInner.Position = UDim2.new(0.1, 0, 0.1, 0)
+CircleInner.BackgroundColor3 = Color3.fromRGB(180, 30, 30)
+CircleInner.BackgroundTransparency = 0.3
+CircleInner.BorderSizePixel = 0
+CircleInner.ZIndex = 17
+CircleInner.Parent = LoadingContainer
+Instance.new("UICorner", CircleInner).CornerRadius = UDim.new(1, 0)
+
+local arcColors = {
+    Color3.fromRGB(220, 50, 50),
+    Color3.fromRGB(180, 35, 35),
+    Color3.fromRGB(200, 40, 40),
+    Color3.fromRGB(160, 30, 30)
+}
+
+local arcs = {}
+for i = 1, 4 do
+    local arc = Instance.new("Frame")
+    local angle = (i - 1) * 90
+    local rad = math.rad(angle)
+    local x = 0.5 + math.cos(rad) * 0.3
+    local y = 0.5 + math.sin(rad) * 0.3
+    
+    arc.Size = UDim2.new(0, 20, 0, 20)
+    arc.Position = UDim2.new(x, -10, y, -10)
+    arc.BackgroundColor3 = arcColors[i]
+    arc.BackgroundTransparency = 0.4
+    arc.BorderSizePixel = 0
+    arc.ZIndex = 18
+    arc.Parent = LoadingContainer
+    Instance.new("UICorner", arc).CornerRadius = UDim.new(1, 0)
+    
+    table.insert(arcs, arc)
+end
+
+task.spawn(function()
+    local rotation = 0
+    while ScreenGui.Parent do
+        rotation = rotation + 5
+        for i, arc in ipairs(arcs) do
+            local angle = (i - 1) * 90 + rotation
+            local rad = math.rad(angle)
+            local x = 0.5 + math.cos(rad) * 0.3
+            local y = 0.5 + math.sin(rad) * 0.3
+            arc.Position = UDim2.new(x, -10, y, -10)
+            local fade = 0.3 + math.sin(math.rad(angle * 2)) * 0.2
+            arc.BackgroundTransparency = fade
+        end
+        task.wait(0.02)
+    end
+end)
+
+local LoadPercent = Instance.new("TextLabel")
+LoadPercent.Size = UDim2.new(1, 0, 1, 0)
+LoadPercent.BackgroundTransparency = 1
+LoadPercent.Text = "0%"
+LoadPercent.TextColor3 = Color3.fromRGB(255, 255, 255)
+LoadPercent.TextSize = 14
+LoadPercent.Font = Enum.Font.GothamBold
+LoadPercent.ZIndex = 19
+LoadPercent.Parent = LoadingContainer
+
+-- ========== LOADING STATUS TEXT ==========
+local StatusText = Instance.new("TextLabel")
+StatusText.Size = UDim2.new(0.9, 0, 0, 24)
+StatusText.Position = UDim2.new(0.05, 0, 0, 200)
+StatusText.BackgroundTransparency = 1
+StatusText.Text = "Initializing KurdHub Core..."
+StatusText.TextColor3 = Color3.fromRGB(220, 70, 70)
+StatusText.TextSize = 10
+StatusText.Font = Enum.Font.Gotham
+StatusText.ZIndex = 12
+StatusText.Parent = Card
+
+task.spawn(function()
+    local dots = 0
+    while ScreenGui.Parent do
+        dots = dots + 1
+        if dots > 3 then dots = 0 end
+        local baseText = string.match(StatusText.Text, "^[^.]+")
+        if baseText then
+            StatusText.Text = baseText .. string.rep(".", dots)
+        end
+        task.wait(0.4)
+    end
+end)
+
+-- ========== DETAIL BARS ==========
+local DetailContainer = Instance.new("Frame")
+DetailContainer.Size = UDim2.new(0.85, 0, 0, 65)
+DetailContainer.Position = UDim2.new(0.075, 0, 0, 232)
+DetailContainer.BackgroundTransparency = 1
+DetailContainer.ZIndex = 12
+DetailContainer.Parent = Card
+
+local detailItems = {
+    {name = "AUTHENTICATION", value = 0, color = Color3.fromRGB(200, 50, 50)},
+    {name = "MODULE INJECTION", value = 0, color = Color3.fromRGB(180, 40, 40)},
+    {name = "SECURE HANDSHAKE", value = 0, color = Color3.fromRGB(220, 60, 60)},
+    {name = "DATA SYNC", value = 0, color = Color3.fromRGB(190, 45, 45)}
+}
+
+local detailBars = {}
+local targetProgress = 0
+
+for i, item in ipairs(detailItems) do
+    local row = Instance.new("Frame")
+    row.Size = UDim2.new(1, 0, 0, 14)
+    row.Position = UDim2.new(0, 0, 0, (i-1) * 16)
+    row.BackgroundTransparency = 1
+    row.Parent = DetailContainer
+    
+    local label = Instance.new("TextLabel")
+    label.Size = UDim2.new(0.45, 0, 1, 0)
+    label.BackgroundTransparency = 1
+    label.Text = item.name
+    label.TextColor3 = Color3.fromRGB(170, 170, 170)
+    label.TextSize = 8
+    label.Font = Enum.Font.Gotham
+    label.TextXAlignment = Enum.TextXAlignment.Left
+    label.Parent = row
+    
+    local barBg = Instance.new("Frame")
+    barBg.Size = UDim2.new(0.5, 0, 0.7, 0)
+    barBg.Position = UDim2.new(0.47, 0, 0.15, 0)
+    barBg.BackgroundColor3 = Color3.fromRGB(30, 8, 8)
+    barBg.BorderSizePixel = 0
+    barBg.Parent = row
+    Instance.new("UICorner", barBg).CornerRadius = UDim.new(1, 0)
+    
+    local barFill = Instance.new("Frame")
+    barFill.Size = UDim2.new(0, 0, 1, 0)
+    barFill.BackgroundColor3 = item.color
+    barFill.BorderSizePixel = 0
+    barFill.Parent = barBg
+    Instance.new("UICorner", barFill).CornerRadius = UDim.new(1, 0)
+    
+    local percentLabel = Instance.new("TextLabel")
+    percentLabel.Size = UDim2.new(0.1, 0, 1, 0)
+    percentLabel.Position = UDim2.new(0.98, 0, 0, 0)
+    percentLabel.BackgroundTransparency = 1
+    percentLabel.Text = "0%"
+    percentLabel.TextColor3 = Color3.fromRGB(200, 70, 70)
+    percentLabel.TextSize = 7
+    percentLabel.Font = Enum.Font.Gotham
+    percentLabel.TextXAlignment = Enum.TextXAlignment.Right
+    percentLabel.Parent = row
+    
+    table.insert(detailBars, {
+        fill = barFill,
+        label = percentLabel,
+        current = 0,
+        color = item.color
+    })
+end
+
+-- ========== WARNING TEXT ==========
+local WarningFrame = Instance.new("Frame")
+WarningFrame.Size = UDim2.new(0.9, 0, 0, 30)
+WarningFrame.Position = UDim2.new(0.05, 0, 0, 308)
+WarningFrame.BackgroundColor3 = Color3.fromRGB(180, 30, 30)
+WarningFrame.BackgroundTransparency = 0.85
+WarningFrame.BorderSizePixel = 0
+WarningFrame.ZIndex = 12
+WarningFrame.Parent = Card
+Instance.new("UICorner", WarningFrame).CornerRadius = UDim.new(0, 5)
+
+local WarningIcon = Instance.new("TextLabel")
+WarningIcon.Size = UDim2.new(0, 18, 1, 0)
+WarningIcon.Position = UDim2.new(0, 8, 0, 0)
+WarningIcon.BackgroundTransparency = 1
+WarningIcon.Text = "⚠"
+WarningIcon.TextColor3 = Color3.fromRGB(255, 80, 80)
+WarningIcon.TextSize = 14
+WarningIcon.Font = Enum.Font.GothamBold
+WarningIcon.ZIndex = 13
+WarningIcon.Parent = WarningFrame
+
+local WarningText = Instance.new("TextLabel")
+WarningText.Size = UDim2.new(1, -30, 1, 0)
+WarningText.Position = UDim2.new(0, 30, 0, 0)
+WarningText.BackgroundTransparency = 1
+WarningText.Text = "Do not close until complete!"
+WarningText.TextColor3 = Color3.fromRGB(255, 100, 100)
+WarningText.TextSize = 9
+WarningText.Font = Enum.Font.GothamBold
+WarningText.TextXAlignment = Enum.TextXAlignment.Left
+WarningText.ZIndex = 13
+WarningText.Parent = WarningFrame
+
+-- ========== FOOTER ==========
+local FooterFrame = Instance.new("Frame")
+FooterFrame.Size = UDim2.new(1, 0, 0, 25)
+FooterFrame.Position = UDim2.new(0, 0, 1, -25)
+FooterFrame.BackgroundTransparency = 1
+FooterFrame.ZIndex = 12
+FooterFrame.Parent = Card
+
+local VersionText = Instance.new("TextLabel")
+VersionText.Size = UDim2.new(0.5, 0, 1, 0)
+VersionText.Position = UDim2.new(0, 12, 0, 0)
+VersionText.BackgroundTransparency = 1
+VersionText.Text = "v3.0.1 | PREMIUM"
+VersionText.TextColor3 = Color3.fromRGB(120, 40, 40)
+VersionText.TextSize = 7
+VersionText.Font = Enum.Font.Gotham
+VersionText.TextXAlignment = Enum.TextXAlignment.Left
+VersionText.Parent = FooterFrame
+
+local SecureText = Instance.new("TextLabel")
+SecureText.Size = UDim2.new(0.5, 0, 1, 0)
+SecureText.Position = UDim2.new(0.5, -12, 0, 0)
+SecureText.BackgroundTransparency = 1
+SecureText.Text = "🔒 SECURE"
+SecureText.TextColor3 = Color3.fromRGB(120, 40, 40)
+SecureText.TextSize = 7
+SecureText.Font = Enum.Font.Gotham
+SecureText.TextXAlignment = Enum.TextXAlignment.Right
+SecureText.Parent = FooterFrame
+
+-- ========== PROGRESS SIMULATION (Sinkron semua bar) ==========
+local mainProgress = 0
+local statusMessages = {
+    "Authenticating license",
+    "Establishing secure channel",
+    "Loading core modules",
+    "Injecting protected routines",
+    "Verifying integrity",
+    "Synchronizing data",
+    "Finalizing setup",
+    "Almost ready"
+}
+
+local statusIndex = 1
+local stepProgress = 0
+
+-- Fungsi untuk mendapatkan kecepatan increment berdasarkan progress
+local function getIncrement(currentProgress)
+    if currentProgress > 90 then
+        return 0.1
+    elseif currentProgress > 80 then
+        return 0.15
+    elseif currentProgress > 70 then
+        return 0.2
+    elseif currentProgress > 60 then
+        return 0.3
+    elseif currentProgress > 50 then
+        return 0.4
+    elseif currentProgress > 40 then
+        return 0.5
+    elseif currentProgress > 30 then
+        return 0.6
+    elseif currentProgress > 20 then
+        return 0.7
+    elseif currentProgress > 10 then
+        return 0.8
+    else
+        return 0.9
+    end
+end
+
+-- Fungsi untuk mendapatkan delay berdasarkan progress
+local function getDelay(currentProgress)
+    if currentProgress > 90 then
+        return 0.4
+    elseif currentProgress > 80 then
+        return 0.3
+    elseif currentProgress > 70 then
+        return 0.25
+    elseif currentProgress > 60 then
+        return 0.2
+    else
+        return 0.15
+    end
+end
+
+-- Update detail bars (sinkron dengan main progress)
+task.spawn(function()
+    while ScreenGui.Parent and mainProgress < 100 do
+        -- Update setiap detail bar mengikuti mainProgress
+        for _, bar in ipairs(detailBars) do
+            if bar.current < mainProgress then
+                bar.current = math.min(bar.current + 0.5, mainProgress)
+                local width = (bar.current / 100) * 0.5
+                TweenService:Create(bar.fill, TweenInfo.new(0.1), {
+                    Size = UDim2.new(width, 0, 1, 0)
+                }):Play()
+                bar.label.Text = math.floor(bar.current) .. "%"
+                
+                if bar.current >= 100 then
+                    bar.fill.BackgroundColor3 = Color3.fromRGB(100, 200, 100)
+                end
+            end
+        end
+        task.wait(0.05)
+    end
+end)
+
+-- Main progress simulation (semakin lambat di akhir)
+task.spawn(function()
+    while mainProgress < 97 do
+        local increment = getIncrement(mainProgress)
+        mainProgress = math.min(mainProgress + increment, 97)
+        LoadPercent.Text = string.format("%.1f", mainProgress) .. "%"
+        
+        -- Update status text
+        if mainProgress > stepProgress + 10 then
+            stepProgress = mainProgress
+            if statusIndex <= #statusMessages then
+                StatusText.Text = statusMessages[statusIndex] .. ""
+                statusIndex = statusIndex + 1
+            end
+        end
+        
+        -- Efek pulse
+        local pulse = 0.3 + math.sin(mainProgress * 0.1) * 0.15
+        CircleInner.BackgroundTransparency = pulse
+        
+        local loopDelay = getDelay(mainProgress)
+        task.wait(loopDelay)
+    end
+    
+    LoadPercent.Text = "97%"
+    StatusText.Text = "Finalizing secure connection"
+    print("[KurdHub] Loading completed (97%) - waiting for manual completion")
+end)
+
+-- ========== BLOCKER ==========
 local Blocker = Instance.new("TextButton")
 Blocker.Size = UDim2.new(1, 0, 1, 0)
 Blocker.BackgroundTransparency = 1
@@ -53,293 +591,11 @@ Blocker.Text = ""
 Blocker.ZIndex = 0
 Blocker.Parent = ScreenGui
 
--- ========== TULISAN KURD HUB (RGB BERKEDIP) ==========
-local KurdTitle = Instance.new("TextLabel")
-KurdTitle.Size = UDim2.new(1, 0, 0, 100)
-KurdTitle.Position = UDim2.new(0, 0, 0.35, -50)
-KurdTitle.BackgroundTransparency = 1
-KurdTitle.Text = "KURD HUB"
-KurdTitle.TextSize = 100
-KurdTitle.Font = Enum.Font.GothamBold
-KurdTitle.TextScaled = true
-KurdTitle.ZIndex = 3
-KurdTitle.Parent = Background
+-- ========== FADE IN ANIMATION ==========
+Background.BackgroundTransparency = 1
+Card.BackgroundTransparency = 0.1
 
--- Efek RGB berkedip untuk KURD HUB
-task.spawn(function()
-    local hue = 0
-    while ScreenGui.Parent do
-        hue = (hue + 0.01) % 1
-        KurdTitle.TextColor3 = Color3.fromHSV(hue, 1, 1)
-        task.wait(0.05)
-    end
-end)
+TweenService:Create(Background, TweenInfo.new(0.6, Enum.EasingStyle.Quad), {BackgroundTransparency = 0}):Play()
+TweenService:Create(Card, TweenInfo.new(0.5, Enum.EasingStyle.Back), {BackgroundTransparency = 0.05}):Play()
 
--- ========== ANIMASI LOGO SAB (DUPLIKASI) ==========
-local SabContainer = Instance.new("Frame")
-SabContainer.Size = UDim2.new(0, 140, 0, 140)
-SabContainer.Position = UDim2.new(0.5, -70, 0.65, -70)
-SabContainer.BackgroundTransparency = 1
-SabContainer.ZIndex = 3
-SabContainer.Parent = Background
-
--- Logo SAB asli (sumber)
-local OriginalSab = Instance.new("Frame")
-OriginalSab.Size = UDim2.new(0, 120, 0, 120)
-OriginalSab.Position = UDim2.new(0.5, -60, 0.5, -60)
-OriginalSab.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-OriginalSab.BorderSizePixel = 3
-OriginalSab.BorderColor3 = Color3.fromRGB(255, 0, 0)
-OriginalSab.ZIndex = 3
-OriginalSab.Parent = SabContainer
-
--- Tulisan SAB di dalam logo asli (3 huruf terpisah)
-local OriginalSabText1 = Instance.new("TextLabel")
-OriginalSabText1.Size = UDim2.new(0.33, 0, 1, 0)
-OriginalSabText1.Position = UDim2.new(0, 0, 0, 0)
-OriginalSabText1.BackgroundTransparency = 1
-OriginalSabText1.Text = "S"
-OriginalSabText1.TextSize = 70
-OriginalSabText1.Font = Enum.Font.GothamBlack
-OriginalSabText1.TextColor3 = Color3.fromRGB(255, 255, 255)
-OriginalSabText1.Parent = OriginalSab
-
-local OriginalSabText2 = Instance.new("TextLabel")
-OriginalSabText2.Size = UDim2.new(0.33, 0, 1, 0)
-OriginalSabText2.Position = UDim2.new(0.33, 0, 0, 0)
-OriginalSabText2.BackgroundTransparency = 1
-OriginalSabText2.Text = "A"
-OriginalSabText2.TextSize = 70
-OriginalSabText2.Font = Enum.Font.GothamBlack
-OriginalSabText2.TextColor3 = Color3.fromRGB(255, 255, 255)
-OriginalSabText2.Parent = OriginalSab
-
-local OriginalSabText3 = Instance.new("TextLabel")
-OriginalSabText3.Size = UDim2.new(0.34, 0, 1, 0)
-OriginalSabText3.Position = UDim2.new(0.66, 0, 0, 0)
-OriginalSabText3.BackgroundTransparency = 1
-OriginalSabText3.Text = "B"
-OriginalSabText3.TextSize = 70
-OriginalSabText3.Font = Enum.Font.GothamBlack
-OriginalSabText3.TextColor3 = Color3.fromRGB(255, 255, 255)
-OriginalSabText3.Parent = OriginalSab
-
--- Efek RGB berkedip untuk SAB asli
-task.spawn(function()
-    local hue = 0
-    while ScreenGui.Parent and OriginalSabText1.Parent do
-        hue = (hue + 0.02) % 1
-        OriginalSab.BorderColor3 = Color3.fromHSV(hue, 1, 1)
-        OriginalSabText1.TextColor3 = Color3.fromHSV(hue, 1, 1)
-        OriginalSabText2.TextColor3 = Color3.fromHSV((hue + 0.33) % 1, 1, 1)
-        OriginalSabText3.TextColor3 = Color3.fromHSV((hue + 0.66) % 1, 1, 1)
-        task.wait(0.05)
-    end
-end)
-
--- Fungsi membuat logo SAB duplikat
-local function createFloatingSab()
-    local sabLogo = Instance.new("Frame")
-    sabLogo.Size = UDim2.new(0, 100, 0, 100)
-    sabLogo.Position = UDim2.new(0.5, -50, 0.5, -50)
-    sabLogo.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
-    sabLogo.BorderSizePixel = 2
-    sabLogo.BackgroundTransparency = 0.2
-    sabLogo.ZIndex = 2
-    sabLogo.Parent = SabContainer
-    
-    -- Tulisan SAB di logo duplikat
-    local sabText1 = Instance.new("TextLabel")
-    sabText1.Size = UDim2.new(0.33, 0, 1, 0)
-    sabText1.Position = UDim2.new(0, 0, 0, 0)
-    sabText1.BackgroundTransparency = 1
-    sabText1.Text = "S"
-    sabText1.TextSize = 60
-    sabText1.Font = Enum.Font.GothamBlack
-    sabText1.Parent = sabLogo
-    
-    local sabText2 = Instance.new("TextLabel")
-    sabText2.Size = UDim2.new(0.33, 0, 1, 0)
-    sabText2.Position = UDim2.new(0.33, 0, 0, 0)
-    sabText2.BackgroundTransparency = 1
-    sabText2.Text = "A"
-    sabText2.TextSize = 60
-    sabText2.Font = Enum.Font.GothamBlack
-    sabText2.Parent = sabLogo
-    
-    local sabText3 = Instance.new("TextLabel")
-    sabText3.Size = UDim2.new(0.34, 0, 1, 0)
-    sabText3.Position = UDim2.new(0.66, 0, 0, 0)
-    sabText3.BackgroundTransparency = 1
-    sabText3.Text = "B"
-    sabText3.TextSize = 60
-    sabText3.Font = Enum.Font.GothamBlack
-    sabText3.Parent = sabLogo
-    
-    -- Efek RGB untuk border dan teks duplikat (warna berbeda tiap huruf)
-    task.spawn(function()
-        local hue = 0
-        while sabLogo.Parent do
-            hue = (hue + 0.03) % 1
-            sabLogo.BorderColor3 = Color3.fromHSV(hue, 1, 1)
-            sabText1.TextColor3 = Color3.fromHSV(hue, 1, 1)
-            sabText2.TextColor3 = Color3.fromHSV((hue + 0.33) % 1, 1, 1)
-            sabText3.TextColor3 = Color3.fromHSV((hue + 0.66) % 1, 1, 1)
-            task.wait(0.05)
-        end
-    end)
-    
-    return sabLogo
-end
-
--- Animasi duplikasi logo SAB (bergerak dan berkedip RGB)
-task.spawn(function()
-    while ScreenGui.Parent do
-        local newSab = createFloatingSab()
-        
-        newSab.Size = UDim2.new(0, 0, 0, 0)
-        newSab.Position = UDim2.new(0.5, 0, 0.5, 0)
-        TweenService:Create(newSab, TweenInfo.new(0.2), {
-            Size = UDim2.new(0, 100, 0, 100),
-            Position = UDim2.new(0.5, -50, 0.5, -50)
-        }):Play()
-        
-        task.wait(0.2)
-        
-        -- Pergerakan acak logo SAB
-        local randomX = math.random(-180, 180)
-        local randomY = math.random(-100, 120)
-        local randomRot = math.random(-30, 30)
-        
-        TweenService:Create(newSab, TweenInfo.new(1.2, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
-            Position = UDim2.new(0.5, randomX, 0.65, randomY),
-            Rotation = randomRot,
-            BackgroundTransparency = 0.85
-        }):Play()
-        
-        task.wait(1.5)
-        newSab:Destroy()
-        task.wait(0.3)
-    end
-end)
-
--- Partikel RGB kecil
-task.spawn(function()
-    while ScreenGui.Parent do
-        if math.random(1, 2) == 1 then
-            local particle = Instance.new("Frame")
-            particle.Size = UDim2.new(0, math.random(2, 5), 0, math.random(2, 5))
-            particle.Position = UDim2.new(0.5, math.random(-120, 120), 0.65, math.random(-80, 100))
-            particle.BorderSizePixel = 0
-            particle.ZIndex = 2
-            particle.Parent = Background
-            
-            local hue = math.random()
-            particle.BackgroundColor3 = Color3.fromHSV(hue, 1, 1)
-            particle.BackgroundTransparency = 0.3
-            
-            TweenService:Create(particle, TweenInfo.new(0.8), {
-                Position = UDim2.new(0.5, math.random(-300, 300), 0.65, math.random(-150, 180)),
-                BackgroundTransparency = 1
-            }):Play()
-            
-            task.wait(0.8)
-            particle:Destroy()
-        end
-        task.wait(0.1)
-    end
-end)
-
--- ========== TULISAN PLEASE WAIT ==========
-local WaitText = Instance.new("TextLabel")
-WaitText.Size = UDim2.new(1, 0, 0, 55)
-WaitText.Position = UDim2.new(0, 0, 0.8, 0)
-WaitText.BackgroundTransparency = 1
-WaitText.Text = "PLEASE WAIT 1 - 3 MINUTES ,BYPASSING ANTI BAN !"
-WaitText.TextSize = 24
-WaitText.Font = Enum.Font.GothamBold
-WaitText.TextScaled = true
-WaitText.ZIndex = 3
-WaitText.Parent = Background
-
--- Efek RGB berkedip untuk teks peringatan
-task.spawn(function()
-    local hue = 0
-    while ScreenGui.Parent do
-        hue = (hue + 0.015) % 1
-        WaitText.TextColor3 = Color3.fromHSV(hue, 1, 1)
-        local alpha = 0.5 + math.sin(tick() * 6) * 0.5
-        WaitText.TextTransparency = alpha * 0.4
-        task.wait(0.05)
-    end
-end)
-
--- ========== TANDA PERINGATAN ==========
-local WarningText = Instance.new("TextLabel")
-WarningText.Size = UDim2.new(1, 0, 0, 30)
-WarningText.Position = UDim2.new(0, 0, 0.88, 0)
-WarningText.BackgroundTransparency = 1
-WarningText.Text = "⚠ DONT CLOSE YOUR GAME OR THE PROCESS WILL FAIL ⚠"
-WarningText.TextColor3 = Color3.fromRGB(255, 50, 50)
-WarningText.TextSize = 14
-WarningText.Font = Enum.Font.GothamBold
-WarningText.ZIndex = 3
-WarningText.Parent = Background
-
--- Efek kedip peringatan
-task.spawn(function()
-    while ScreenGui.Parent do
-        local blink = math.sin(tick() * 3) > 0
-        if blink then
-            WarningText.TextColor3 = Color3.fromRGB(255, 100, 100)
-        else
-            WarningText.TextColor3 = Color3.fromRGB(100, 0, 0)
-        end
-        task.wait(0.3)
-    end
-end)
-
--- ========== SUBTITLE ==========
-local SubText = Instance.new("TextLabel")
-SubText.Size = UDim2.new(1, 0, 0, 20)
-SubText.Position = UDim2.new(0, 0, 0.94, 0)
-SubText.BackgroundTransparency = 1
-SubText.Text = ">> KURD HUB ADVANCED SYSTEM ACTIVATED <<"
-SubText.TextColor3 = Color3.fromRGB(150, 150, 150)
-SubText.TextSize = 10
-SubText.Font = Enum.Font.Gotham
-SubText.ZIndex = 3
-SubText.Parent = Background
-
--- Efek mengetik
-task.spawn(function()
-    local dots = ""
-    while ScreenGui.Parent do
-        dots = dots .. "."
-        if #dots > 3 then dots = "" end
-        SubText.Text = ">> KURD HUB ADVANCED SYSTEM ACTIVATED" .. dots
-        task.wait(0.5)
-    end
-end)
-
--- Efek glitch kecil
-task.spawn(function()
-    while ScreenGui.Parent do
-        if math.random(1, 80) == 1 then
-            local glitch = Instance.new("Frame")
-            glitch.Size = UDim2.new(1, 0, 0, math.random(2, 20))
-            glitch.Position = UDim2.new(0, 0, math.random(), 0)
-            glitch.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
-            glitch.BackgroundTransparency = 0.85
-            glitch.BorderSizePixel = 0
-            glitch.ZIndex = 10
-            glitch.Parent = Background
-            
-            task.wait(0.04)
-            glitch:Destroy()
-        end
-        task.wait(0.2)
-    end
-end)
-
-print("[KURD HUB] Loading screen active - Stuck forever")
+print("[KurdHub] Premium loading screen activated - all bars synchronized")
